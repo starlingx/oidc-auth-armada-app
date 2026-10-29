@@ -42,7 +42,7 @@ MAX_PARALLEL_SUBCLOUD_QUERIES = 50
 
 # Timeout for individual subcloud sysinv API requests (seconds).
 # Subclouds that fail to respond are skipped and retried on the
-# next cron cycle (oidc-dc-sync runs every 15 minutes).
+# next cron cycle (oidc-dc-sync runs every 4 hours).
 SUBCLOUD_QUERY_TIMEOUT = 10
 
 # Sysinv API port

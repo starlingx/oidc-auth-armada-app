@@ -11,8 +11,8 @@
 # triggers a re-apply of oidc-auth-apps so that Dex redirect URIs
 # are updated for the oidc-login kubectl plugin.
 #
-# Intended to run as a linux cron job (e.g., every 15 minutes):
-#   */15 * * * * root /usr/bin/oidc-dc-sync
+# Intended to run as a linux cron job (e.g., every 4 hours):
+#   0 */4 * * * root /usr/bin/oidc-dc-sync
 #
 # The script is a no-op when:
 #   - Not on a system controller
@@ -25,7 +25,11 @@
 # triggering on routine audits that don't modify the record.
 
 SCRIPT_NAME="oidc-dc-sync"
-STATE_FILE="/var/run/${SCRIPT_NAME}.md5"
+# State is kept on the DRBD-backed /opt/platform filesystem so the last-seen
+# fingerprint survives a controller swact and is shared between controllers.
+# Only the active controller has /opt/platform mounted, and this script already
+# exits unless it is the active controller (see the sm-dump guard below).
+STATE_FILE="/opt/platform/${SCRIPT_NAME}.md5"
 LOG_TAG="${SCRIPT_NAME}"
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
