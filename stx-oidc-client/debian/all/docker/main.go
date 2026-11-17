@@ -63,6 +63,33 @@ type Config struct {
     debug           bool
 }
 
+// redact hides a secret value while still showing whether it is set.
+func redact(v string) string {
+    if v == "" {
+        return ""
+    }
+    return "<redacted>"
+}
+
+// String and GoString render the client settings for logging without the
+// client secret.
+func (a app) String() string {
+    return fmt.Sprintf("{clientID:%s clientSecret:%s redirectURI:%s}",
+        a.clientID, redact(a.clientSecret), a.redirectURI)
+}
+
+func (a app) GoString() string { return a.String() }
+
+// String and GoString render the configuration for logging. The client
+// secret is never printed: only whether one is set.
+func (c Config) String() string {
+    return fmt.Sprintf("{clientID:%s clientSecret:%s redirectURI:%s issuerURL:%s listen:%s tlsCert:%s tlsKey:%s tlsMinVersion:%s tlsCipherSuites:%v rootCAs:%s debug:%t}",
+        c.a.clientID, redact(c.a.clientSecret), c.a.redirectURI, c.issuerURL, c.listen,
+        c.tlsCert, c.tlsKey, c.tlsMinVersion, c.tlsCipherSuites, c.rootCAs, c.debug)
+}
+
+func (c Config) GoString() string { return c.String() }
+
 // tlsVersionMap maps version strings to tls.Version constants.
 var tlsVersionMap = map[string]uint16{
     "1.2": tls.VersionTLS12,
@@ -231,7 +258,7 @@ func start_app(config Config) {
         }
         server.ListenAndServeTLS(config.tlsCert, config.tlsKey)
     default:
-        fmt.Errorf("listen address %q is not using http or https", config.listen)
+        log.Fatalf("listen address %q is not using http or https", config.listen)
     }
 }
 
@@ -259,7 +286,7 @@ var rootCmd = &cobra.Command{
         config.a.clientID = viper.GetString("client_id")
         config.a.clientSecret = viper.GetString("client_secret")
         config.a.redirectURI = viper.GetString("redirect_uri")
-        log.Printf("config=%+v", config)
+        log.Printf("config=%s", config)
 
         // Start the app
         start_app(config)
