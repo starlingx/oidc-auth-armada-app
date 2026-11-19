@@ -1,3 +1,9 @@
+dexidp-helm (0.26-0) unstable; urgency=medium
+
+  * Upgrade of wrapped dexidp v0.26.0
+
+ -- Mateus Gianetti de Jesus <Mateus.GianettideJesus@windriver.com>  Thu, 19 Nov 2026 16:04:41 +0000
+
 dexidp-helm (0.24-1) unstable; urgency=medium
 
   * Upgrade of wrapped dexidp v0.24.1
