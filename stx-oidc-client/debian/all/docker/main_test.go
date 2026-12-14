@@ -818,3 +818,22 @@ func TestDebugTransport_BadURL(t *testing.T) {
 		t.Fatal("expected error for bad URL")
 	}
 }
+
+func TestConfigStringRedactsClientSecret(t *testing.T) {
+	c := Config{issuerURL: "https://issuer.example/dex", listen: "https://0.0.0.0:5555"}
+	c.a.clientID = "stx-oidc-client-app"
+	c.a.clientSecret = "do-not-log-me"
+	for _, out := range []string{c.String(), fmt.Sprintf("%v", c), fmt.Sprintf("%+v", c), fmt.Sprintf("%s", c),
+		fmt.Sprintf("%#v", c), fmt.Sprintf("%+v", &c), fmt.Sprintf("%+v", c.a), fmt.Sprintf("%#v", c.a)} {
+		if strings.Contains(out, "do-not-log-me") {
+			t.Fatalf("client secret leaked: %s", out)
+		}
+		if !strings.Contains(out, "clientSecret:<redacted>") || !strings.Contains(out, "clientID:stx-oidc-client-app") {
+			t.Fatalf("unexpected rendering: %s", out)
+		}
+	}
+	c.a.clientSecret = ""
+	if !strings.Contains(c.String(), "clientSecret: ") {
+		t.Fatalf("empty secret should render empty: %s", c.String())
+	}
+}
